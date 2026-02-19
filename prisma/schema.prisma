@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  dancerProfile DancerProfile?
+  orders        Order[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model DancerProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  danceStyles     String[] // ["ballet", "contemporary", "hip-hop"]
+  heightCm        Int?
+  weightKg        Int?
+  measurements    Json?    // {"bust": 90, "waist": 70, "hips": 95, "girth": 150}
+  shoeSizeEU      Int?
+  preferredBrands String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  sizeChart   Json     // EU, UK, US mappings for different styles
+  categories  String[]
+  createdAt   DateTime @default(now())
+  products    Product[]
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String?
+  brandId      String
+  brand        Brand    @relation(fields: [brandId], references: [id])
+  category     String   // "leotards", "shoes", "tights"
+  style        String?  // "ballet", "jazz", "contemporary"
+  images       String[] // URLs
+  price        Float
+  currency     String   @default("USD")
+  sizeOptions  Json     // {"sizes": ["XS","S","M","L","XL"], "fitNotes": {...}}
+  stockLevels  Json?    // size-wise inventory
+  metadata     Json?    // stretch, material, recommended activities
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orderItems   OrderItem[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  stripePaymentId String?     @unique
+  status          String      @default("pending") // pending, paid, shipped, delivered
+  items           OrderItem[]
+  shippingAddress Json?
+  total           Float
+  currency        String      @default("USD")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  size      String
+  quantity  Int    @default(1)
+  price     Float  // snapshot at purchase
+}

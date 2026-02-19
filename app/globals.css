@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --dance-primary: #FF6B9D;
+  --dance-secondary: #6B9DFF;
+  --dance-accent: #FFD93D;
+  --dance-dark: #1a1a2e;
+}
+
+body {
+  background: var(--dance-dark);
+  color: white;
+}
+
+@layer utilities {
+  .text-dance-primary {
+    color: var(--dance-primary);
+  }
+  .bg-dance-primary {
+    background-color: var(--dance-primary);
+  }
+  .border-dance-primary {
+    border-color: var(--dance-primary);
+  }
+  .text-dance-secondary {
+    color: var(--dance-secondary);
+  }
+  .bg-dance-secondary {
+    background-color: var(--dance-secondary);
+  }
+  .text-dance-accent {
+    color: var(--dance-accent);
+  }
+  .bg-dance-accent {
+    background-color: var(--dance-accent);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #FF6B9D;
+  border-radius: 4px;
+}
